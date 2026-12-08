@@ -3,6 +3,7 @@ import random
 import sys
 import time
 import pygame as pg
+import math
 
 
 WIDTH = 1100  # ゲームウィンドウの幅
@@ -53,9 +54,11 @@ class Bird:
         こうかとん画像Surfaceを生成する
         引数 xy：こうかとん画像の初期位置座標タプル
         """
+        self.dire = (+5, 0)  # こうかとんの向き（デフォルトは右向き）
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.dire = (+5, 0)  # こうかとんの向き（デフォルトは右向き）
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -82,6 +85,9 @@ class Bird:
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
             self.img = __class__.imgs[tuple(sum_mv)]
+        if not (sum_mv[0] == 0 and sum_mv[1] == 0):
+            self.img = __class__.imgs[tuple(sum_mv)]
+            self.dire = tuple(sum_mv)  # 移動した方向をこうかとんの向きとして記録
         screen.blit(self.img, self.rct)
 
 
@@ -94,11 +100,15 @@ class Beam:
         ビーム画像Surfaceを生成する
         引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
-        self.img = pg.image.load("fig/beam.png")
+        self.vx, self.vy = bird.dire  # こうかとんが向いている方向に飛ぶ
+        # 速度ベクトルの角度を求め（ラジアン→度に変換），その角度にビームを回転させる
+        angle = math.degrees(math.atan2(-self.vy, self.vx))
+        beam_img = pg.image.load("fig/beam.png")
+        self.img = pg.transform.rotozoom(beam_img, angle, 1.0)
         self.rct = self.img.get_rect()
-        self.rct.centery = bird.rct.centery  # こうかとんの中心縦座標
-        self.rct.left = bird.rct.right  # こうかとんの右座標
-        self.vx, self.vy = +5, 0
+        # こうかとんの向いている側に，こうかとん1体分ずらして配置する
+        self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx // 5
+        self.rct.centery = bird.rct.centery + bird.rct.height * self.vy // 5
 
     def update(self, screen: pg.Surface):
         """
