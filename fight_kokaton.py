@@ -165,6 +165,34 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆弾が爆発するエフェクトに関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        """
+        爆発画像Surfaceのリストを生成し，爆発した爆弾の位置に配置する
+        引数 bomb：爆発した爆弾（Bombインスタンス）
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]  # 元画像と上下左右反転画像
+        self.img = self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 30  # 爆発を表示するフレーム数
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発経過時間lifeを1減らし，lifeが正の間は画像を切り替えながら表示する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            # 毎フレーム切り替えると目がチラチラするので，5フレームごとに切り替える
+            self.img = self.imgs[self.life // 5 % 2]
+            screen.blit(self.img, self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -174,6 +202,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ビームを複数扱うための空のリスト
     score = Score()
+    explosions = []  # 爆発エフェクトのリスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -199,6 +228,7 @@ def main():
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
                 if beam is not None and beam.rct.colliderect(bomb.rct):
+                    explosions.append(Explosion(bomb))  # 爆弾の位置で爆発させる
                     beams[j] = None  # ビームを消す
                     bombs[i] = None  # 爆弾を消す
                     bird.change_img(6, screen)  # 喜ぶこうかとんに切り替える
@@ -216,6 +246,9 @@ def main():
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
+        explosions = [exp for exp in explosions if exp.life > 0]  # 爆発が終わったものは消す
+        for exp in explosions:
+            exp.update(screen)
         score.update(screen)  # スコアを描画する
         pg.display.update()
         tmr += 1
