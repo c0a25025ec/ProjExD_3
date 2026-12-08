@@ -176,6 +176,7 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     beam = None  # ビームを消す
                     bombs[i] = None  # 爆弾を消す
+                    bird.change_img(6, screen)  # 喜ぶこうかとんに切り替える
 
         bombs = [bomb for bomb in bombs if bomb is not None]
 
