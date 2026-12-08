@@ -165,11 +165,13 @@ def main():
                 pg.display.update()
                 time.sleep(1)
                 return
+
         if bomb is not None:
             if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
                     beam = None  # ビームを消す
                     bomb = None  # 爆弾を消す
+                    bird.change_img(6, screen)  # 喜ぶこうかとんに切り替える
                     pg.display.update()
 
         key_lst = pg.key.get_pressed()
